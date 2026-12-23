@@ -339,10 +339,6 @@ canvas {
 
     <button id="nextBtn" disabled>NEXT →</button>
 
-    <button id="autoBtn">AUTO PLAY: OFF</button>
-
-    <button id="musicBtn">MUSIC: OFF 🔇</button>
-
 </div>
 
 <!-- FINAL SURPRISE -->
@@ -375,11 +371,6 @@ canvas {
 
 </div>
 
-<!-- MUSIC FILE -->
-<audio id="backgroundMusic" loop preload="auto">
-    <source src="./music.mp3" type="audio/mpeg">
-</audio>
-
 <script>
 
 /* =====================================
@@ -397,17 +388,12 @@ const statusText = document.getElementById("status");
 
 const nextBtn = document.getElementById("nextBtn");
 const replayBtn = document.getElementById("replayBtn");
-const autoBtn = document.getElementById("autoBtn");
-const musicBtn = document.getElementById("musicBtn");
 
 const finalScreen = document.getElementById("finalScreen");
 const restartBtn = document.getElementById("restartBtn");
 
 const progressBar = document.getElementById("progressBar");
 const progressPercent = document.getElementById("progressPercent");
-
-const backgroundMusic =
-    document.getElementById("backgroundMusic");
 
 let width = 0;
 let height = 0;
@@ -430,13 +416,6 @@ let pendingPhoto = null;
 let pendingPhotoReady = false;
 let pendingPhotoError = false;
 
-let autoPlay = false;
-let musicPlaying = false;
-
-let autoTimer = null;
-
-const AUTO_DELAY = 5000;
-
 const FORMATION_TIME = 2800;
 const TRANSITION_TIME = 750;
 
@@ -454,7 +433,9 @@ const photos = [
     "./5.jpeg",
     "./13.jpeg",
     "./8.jpeg",
-    "./4.jpeg"
+    "./4.jpeg",
+    "./1.jpeg",
+    "./3.jpeg"
 ];
 
 let currentPhotoIndex = 0;
@@ -786,133 +767,13 @@ function openGift() {
 
     controls.classList.add("show");
 
-    startMusic();
-
     startFormation();
 
 }
 
 
 /* =====================================
-   9. BACKGROUND MUSIC
-===================================== */
-
-function startMusic() {
-
-    backgroundMusic.volume = 0.45;
-
-    backgroundMusic.play().then(() => {
-
-        musicPlaying = true;
-
-        musicBtn.innerText = "MUSIC: ON 🔊";
-
-    }).catch(error => {
-
-        musicPlaying = false;
-
-        musicBtn.innerText = "MUSIC: OFF 🔇";
-
-        console.log("Music could not start:", error);
-
-    });
-
-}
-
-function toggleMusic() {
-
-    if (musicPlaying) {
-
-        backgroundMusic.pause();
-
-        musicPlaying = false;
-
-        musicBtn.innerText = "MUSIC: OFF 🔇";
-
-    } else {
-
-        startMusic();
-
-    }
-
-}
-
-
-/* =====================================
-   10. AUTO SLIDESHOW
-===================================== */
-
-function startAutoPlay() {
-
-    autoPlay = true;
-
-    autoBtn.innerText = "AUTO PLAY: ON ⏸";
-
-    clearTimeout(autoTimer);
-
-    scheduleNextPhoto();
-
-}
-
-function stopAutoPlay() {
-
-    autoPlay = false;
-
-    clearTimeout(autoTimer);
-
-    autoTimer = null;
-
-    autoBtn.innerText = "AUTO PLAY: OFF";
-
-}
-
-function toggleAutoPlay() {
-
-    if (autoPlay) {
-
-        stopAutoPlay();
-
-    } else {
-
-        if (mode === "final") return;
-
-        startAutoPlay();
-
-    }
-
-}
-
-function scheduleNextPhoto() {
-
-    clearTimeout(autoTimer);
-
-    if (!autoPlay) return;
-
-    if (mode === "final") {
-
-        stopAutoPlay();
-
-        return;
-
-    }
-
-    if (mode === "complete") {
-
-        autoTimer = setTimeout(() => {
-
-            if (autoPlay && mode === "complete") {
-                nextPhoto();
-            }
-
-        }, AUTO_DELAY);
-
-    }
-
-}
-
-
-/* =====================================
-   11. START FORMATION
+   9. START FORMATION
 ===================================== */
 
 function startFormation() {
@@ -923,8 +784,6 @@ function startFormation() {
 
     nextBtn.disabled = true;
     replayBtn.disabled = true;
-
-    clearTimeout(autoTimer);
 
     animationStart = performance.now();
 
@@ -948,7 +807,7 @@ function startFormation() {
 
 
 /* =====================================
-   12. REPLAY
+   10. REPLAY
 ===================================== */
 
 function replayPhoto() {
@@ -967,7 +826,7 @@ function replayPhoto() {
 
 
 /* =====================================
-   13. NEXT PHOTO
+   11. NEXT PHOTO
 ===================================== */
 
 function nextPhoto() {
@@ -979,8 +838,6 @@ function nextPhoto() {
     ) {
         return;
     }
-
-    clearTimeout(autoTimer);
 
     nextBtn.disabled = true;
     replayBtn.disabled = true;
@@ -1046,14 +903,12 @@ function nextPhoto() {
 
 
 /* =====================================
-   14. FINAL SURPRISE SCREEN
+   12. FINAL SURPRISE SCREEN
 ===================================== */
 
 function showFinalScreen() {
 
     mode = "final";
-
-    stopAutoPlay();
 
     nextBtn.disabled = true;
     replayBtn.disabled = true;
@@ -1063,8 +918,6 @@ function showFinalScreen() {
 }
 
 function restartExperience() {
-
-    stopAutoPlay();
 
     finalScreen.classList.remove("show");
 
@@ -1102,7 +955,7 @@ function restartExperience() {
 
 
 /* =====================================
-   15. LOAD FIRST PHOTO
+   13. LOAD FIRST PHOTO
 ===================================== */
 
 function loadInitialPhoto() {
@@ -1149,7 +1002,7 @@ function loadInitialPhoto() {
 
 
 /* =====================================
-   16. SPARKLE TRANSITION
+   14. SPARKLE TRANSITION
 ===================================== */
 
 function drawSparkleTransition(progress, time) {
@@ -1203,7 +1056,7 @@ function drawSparkleTransition(progress, time) {
 
 
 /* =====================================
-   17. MOUSE INTERACTION
+   15. MOUSE INTERACTION
 ===================================== */
 
 const mouse = {
@@ -1243,7 +1096,7 @@ canvas.addEventListener("touchend", () => {
 
 
 /* =====================================
-   18. EASING
+   16. EASING
 ===================================== */
 
 function easeOutCubic(t) {
@@ -1254,7 +1107,7 @@ function easeOutCubic(t) {
 
 
 /* =====================================
-   19. BACKGROUND
+   17. BACKGROUND
 ===================================== */
 
 function drawBackground(time) {
@@ -1290,7 +1143,7 @@ function drawBackground(time) {
 
 
 /* =====================================
-   20. DRAW PARTICLES
+   18. DRAW PARTICLES
 ===================================== */
 
 function drawParticles(time) {
@@ -1342,7 +1195,7 @@ function drawParticles(time) {
 
 
 /* =====================================
-   21. GOLDEN SPARKLES
+   19. GOLDEN SPARKLES
 ===================================== */
 
 function drawGoldenSparkles(time) {
@@ -1388,7 +1241,7 @@ function drawGoldenSparkles(time) {
 
 
 /* =====================================
-   22. MAIN ANIMATION
+   20. MAIN ANIMATION
 ===================================== */
 
 function animate(time) {
@@ -1431,8 +1284,6 @@ function animate(time) {
                 nextBtn.disabled = false;
                 replayBtn.disabled = false;
 
-                scheduleNextPhoto();
-
                 return;
 
             }
@@ -1458,8 +1309,6 @@ function animate(time) {
 
                 nextBtn.disabled = false;
                 replayBtn.disabled = false;
-
-                scheduleNextPhoto();
 
             }
 
@@ -1505,8 +1354,6 @@ function animate(time) {
             nextBtn.disabled = false;
             replayBtn.disabled = false;
 
-            scheduleNextPhoto();
-
         }
 
     }
@@ -1533,7 +1380,7 @@ function animate(time) {
 
 
 /* =====================================
-   23. BUTTON EVENTS
+   21. BUTTON EVENTS
 ===================================== */
 
 giftButton.addEventListener("click", openGift);
@@ -1542,15 +1389,11 @@ nextBtn.addEventListener("click", nextPhoto);
 
 replayBtn.addEventListener("click", replayPhoto);
 
-autoBtn.addEventListener("click", toggleAutoPlay);
-
-musicBtn.addEventListener("click", toggleMusic);
-
 restartBtn.addEventListener("click", restartExperience);
 
 
 /* =====================================
-   24. START PROJECT
+   22. START PROJECT
 ===================================== */
 
 resizeCanvas();
